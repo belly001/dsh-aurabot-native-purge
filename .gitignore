@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+Thumbs.db
+
+# 渲染中间产物
+video/film-frames/
+video/film-tests/
+video/sheet-src/
+video/film.mp4
+video/film-audio.wav
+video/narration-full.wav
+video/segments/*.wav
+video/segments/*.mp3
+video/segments/narration.txt
+
+# 成片作为 Release 资产，不进仓库
+video/dsh-aurabot-native-purge-intro.mp4
