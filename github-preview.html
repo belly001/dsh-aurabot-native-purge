@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>YOUR-NAME/dsh-aurabot-native-purge · GitHub preview</title>
+<style>
+  :root{
+    --canvas:#ffffff; --subtle:#f6f8fa; --border:#d1d9e0; --border-muted:#d1d9e0b3;
+    --fg:#1f2328; --fg-muted:#59636e; --accent:#0969da; --btn-bg:#f6f8fa;
+    --success:#1a7f37; --done:#8250df;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--fg);
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans","Microsoft YaHei",Helvetica,Arial,sans-serif;}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header.gh{background:#24292f;color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px}
+  header.gh .logo{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#24292f;font-weight:800}
+  header.gh .search{flex:0 0 320px;background:#32383f;border:1px solid #57606a;border-radius:6px;padding:5px 10px;color:#8b949e;font-size:13px}
+  header.gh .nav{margin-left:auto;display:flex;gap:18px;color:#d0d7de;font-size:14px}
+
+  .repohead{padding:16px 32px 0;border-bottom:1px solid var(--border-muted)}
+  .repotitle{display:flex;align-items:center;gap:10px;font-size:20px}
+  .repotitle .owner{color:var(--accent);font-weight:400}
+  .repotitle .name{color:var(--accent);font-weight:600}
+  .badge-public{border:1px solid var(--border);border-radius:2em;padding:0 7px;font-size:12px;color:var(--fg-muted);line-height:18px}
+  .repoactions{margin-left:auto;display:flex;gap:8px}
+  .btn{background:var(--btn-bg);border:1px solid var(--border);border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--fg);display:inline-flex;gap:6px;align-items:center}
+  .tabs{display:flex;gap:8px;margin-top:14px;font-size:14px}
+  .tab{padding:8px 8px 12px;border-bottom:2px solid transparent;color:var(--fg)}
+  .tab.active{border-bottom-color:#fd8c73;font-weight:600}
+  .tab .counter{background:#eff1f3;border-radius:2em;padding:0 6px;font-size:12px;margin-left:6px;color:var(--fg-muted)}
+
+  main{padding:24px 32px;display:grid;grid-template-columns:1fr 296px;gap:24px;align-items:start}
+  .colmain{min-width:0}
+
+  .box{border:1px solid var(--border);border-radius:6px;overflow:hidden}
+  .boxhead{background:var(--subtle);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--fg-muted)}
+  .boxhead .branch{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:2px 8px;color:var(--fg);font-weight:600}
+  .boxhead .right{margin-left:auto;display:flex;gap:6px}
+
+  table.files{width:100%;border-collapse:collapse;font-size:14px}
+  table.files td{padding:8px 12px;border-bottom:1px solid var(--border-muted)}
+  table.files tr:last-child td{border-bottom:0}
+  table.files .icon{width:24px;color:#57606a}
+  table.files .msg{color:var(--fg-muted);text-align:right;width:38%}
+  table.files .time{color:var(--fg-muted);text-align:right;width:110px}
+  table.files tr:hover{background:#f6f8fa}
+
+  .readme{margin-top:24px;border:1px solid var(--border);border-radius:6px}
+  .readme .readmehead{background:var(--subtle);border-bottom:1px solid var(--border);padding:8px 12px;font-size:12px;color:var(--fg-muted);display:flex;align-items:center;gap:8px}
+
+  .markdown-body{padding:32px 44px;font-size:16px;line-height:1.6;color:var(--fg)}
+  .markdown-body h1,.markdown-body h2,.markdown-body h3{font-weight:600;line-height:1.25;margin:24px 0 16px}
+  .markdown-body h1{font-size:2em;border-bottom:1px solid var(--border-muted);padding-bottom:.3em}
+  .markdown-body h2{font-size:1.5em;border-bottom:1px solid var(--border-muted);padding-bottom:.3em}
+  .markdown-body h3{font-size:1.25em}
+  .markdown-body p{margin:0 0 16px}
+  .markdown-body code{background:#eff1f3;border-radius:6px;padding:.2em .4em;font-size:85%;font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+  .markdown-body pre{background:var(--subtle);border-radius:6px;padding:16px;overflow:auto;margin:0 0 16px}
+  .markdown-body pre code{background:none;padding:0;font-size:85%}
+  .markdown-body table{border-collapse:collapse;width:100%;margin:0 0 16px;font-size:14px}
+  .markdown-body table th,.markdown-body table td{border:1px solid var(--border);padding:6px 13px}
+  .markdown-body table th{background:var(--subtle);font-weight:600}
+  .markdown-body table tr:nth-child(2n){background:#f6f8fa}
+  .markdown-body blockquote{border-left:.25em solid var(--border);color:var(--fg-muted);margin:0 0 16px;padding:0 1em}
+  .markdown-body ul,.markdown-body ol{padding-left:2em;margin:0 0 16px}
+  .markdown-body img{max-width:100%}
+  .markdown-body hr{height:.25em;background:var(--border);border:0;margin:24px 0}
+  .markdown-body div[align="center"]{text-align:center}
+  .gh-badge{display:inline-flex;border-radius:4px;overflow:hidden;font-size:11px;font-weight:600;
+    font-family:-apple-system,"Segoe UI",sans-serif;vertical-align:middle;margin:0 2px;
+    box-shadow:0 0 0 1px #d1d9e0 inset;line-height:20px}
+  .gh-badge .l{background:#eff1f3;color:#59636e;padding:0 6px}
+  .gh-badge .v{color:#fff;padding:0 6px}
+
+  aside .sidebox{border:1px solid var(--border);border-radius:6px;padding:16px;margin-bottom:16px}
+  aside h3{margin:0 0 12px;font-size:14px;font-weight:600}
+  aside p{margin:0 0 10px;font-size:13px;color:var(--fg-muted)}
+  .tagrow{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{background:#ddf4ff;color:#0969da;border-radius:2em;padding:2px 10px;font-size:12px}
+
+  /* ---- release page ---- */
+  #release{display:none}
+  .relhead{padding:24px 32px 8px}
+  .relhead h1{font-size:24px;margin:0 0 6px}
+  .relmeta{color:var(--fg-muted);font-size:13px}
+  .relbody{display:grid;grid-template-columns:1fr 296px;gap:24px;padding:16px 32px 40px;align-items:start}
+  .relcard{border:1px solid var(--border);border-radius:6px}
+  .relcard .reltop{background:var(--subtle);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:10px}
+  .pill{background:var(--success);color:#fff;border-radius:2em;padding:2px 10px;font-size:12px;font-weight:600}
+  .pill.latest{background:var(--success)}
+  .reltitle{font-size:18px;font-weight:600}
+  .relmd{padding:20px 24px;font-size:15px}
+  .relmd h3{font-size:16px;margin:18px 0 8px}
+  .relmd ul{margin:0 0 12px;padding-left:20px}
+  .assetbox{border:1px solid var(--border);border-radius:6px;margin:0 24px 24px}
+  .assetbox .ah{background:var(--subtle);border-bottom:1px solid var(--border);padding:8px 12px;font-size:12px;color:var(--fg-muted);font-weight:600}
+  .asset{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border-muted);font-size:14px}
+  .asset:last-child{border-bottom:0}
+  .asset .size{margin-left:auto;color:var(--fg-muted);font-size:12px}
+
+  /* ---- video preview ---- */
+  #video{display:none}
+  .videowrap{padding:24px 32px}
+  .videocard{border:1px solid var(--border);border-radius:6px;overflow:hidden;max-width:960px}
+  .videocard video{display:block;width:100%}
+  .videometa{padding:12px 16px;font-size:13px;color:var(--fg-muted);border-top:1px solid var(--border)}
+
+  .switchbar{position:fixed;right:20px;bottom:20px;display:flex;gap:8px;background:#24292f;padding:8px;border-radius:999px;box-shadow:0 8px 24px #0006}
+  .switchbar button{background:#32383f;color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer}
+  .switchbar button.on{background:#0969da}
+</style>
+</head>
+<body>
+
+<header class="gh">
+  <div class="logo">G</div>
+  <div class="search">Type / to search</div>
+  <div class="nav"><span>Pull requests</span><span>Issues</span><span>Marketplace</span><span>Explore</span></div>
+</header>
+
+<div class="repohead">
+  <div class="repotitle">
+    <span class="owner">YOUR-NAME</span><span>/</span><span class="name">dsh-aurabot-native-purge</span>
+    <span class="badge-public">Public</span>
+    <div class="repoactions">
+      <span class="btn">☆ Star</span><span class="btn">⑂ Fork</span><span class="btn">◉ Watch</span>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active">Code</div>
+    <div class="tab">Issues</div>
+    <div class="tab">Pull requests</div>
+    <div class="tab">Actions</div>
+    <div class="tab">Releases<span class="counter">1</span></div>
+  </div>
+</div>
+
+<main id="codepage">
+  <div class="colmain">
+    <div class="box">
+      <div class="boxhead">
+        <span class="branch">main ▾</span>
+        <span>1 Branch</span><span>0 Tags</span>
+        <span class="right"><span class="btn">Go to file</span><span class="btn">Add file ▾</span><span class="btn">Code ▾</span></span>
+      </div>
+      <table class="files">
+        <tr>
+          <td class="icon">📁</td>
+          <td>design-demos</td>
+          <td class="msg">video 视觉方向板与说明</td>
+          <td class="time">6 days ago</td>
+        </tr>
+        <tr>
+          <td class="icon">📁</td>
+          <td>video</td>
+          <td class="msg">介绍片工程、文稿与成片</td>
+          <td class="time">6 days ago</td>
+        </tr>
+        <tr>
+          <td class="icon">📄</td>
+          <td>CHANGELOG.md</td>
+          <td class="msg">版本记录</td>
+          <td class="time">6 days ago</td>
+        </tr>
+        <tr>
+          <td class="icon">📄</td>
+          <td>INSTALL.md</td>
+          <td class="msg">安装、验收、排查、回滚</td>
+          <td class="time">6 days ago</td>
+        </tr>
+        <tr>
+          <td class="icon">📄</td>
+          <td>PUBLISHING.md</td>
+          <td class="msg">发布说明与资产清单</td>
+          <td class="time">6 days ago</td>
+        </tr>
+        <tr>
+          <td class="icon">📄</td>
+          <td>README.md</td>
+          <td class="msg">项目说明</td>
+          <td class="time">6 days ago</td>
+        </tr>
+        <tr>
+          <td class="icon">📄</td>
+          <td>README_EN.md</td>
+          <td class="msg">English README</td>
+          <td class="time">6 days ago</td>
+        </tr>
+        <tr>
+          <td class="icon">📄</td>
+          <td>RELEASE_NOTES.md</td>
+          <td class="msg">v1.1.0 发布说明</td>
+          <td class="time">6 days ago</td>
+        </tr>
+        <tr>
+          <td class="icon">📄</td>
+          <td>cordis.patch.yml</td>
+          <td class="msg">bundle 注册补丁</td>
+          <td class="time">6 days ago</td>
+        </tr>
+        <tr>
+          <td class="icon">📄</td>
+          <td>package.json</td>
+          <td class="msg">DSH bundle 元数据</td>
+          <td class="time">6 days ago</td>
+        </tr>
+        <tr>
+          <td class="icon">📄</td>
+          <td>publish-github.ps1</td>
+          <td class="msg">一次性发布脚本</td>
+          <td class="time">6 days ago</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="readme">
+      <div class="readmehead">📄 README.md</div>
+      <div class="markdown-body"><div align="center">
+
+<h1>🐟 dsh-aurabot-native-purge</h1>
+<p><strong>Aurabot QQ 的 DSH 原生 Purge 预设包</strong></p>
+<p>把 QQ 会话接入 DeepSeek Harness 的原生装配，保留人格、记忆、心情和时间上下文，并按消息来源切换私聊与群聊规则。</p>
+<p><span class="gh-badge"><span class="l">version</span><span class="v" style="background:#1e8b76">1.1.0</span></span>
+<span class="gh-badge"><span class="l">license</span><span class="v" style="background:#c05b3a">MIT</span></span>
+<span class="gh-badge"><span class="l">DeepSeek Harness</span><span class="v" style="background:#202c2c">0.2.x</span></span>
+<span class="gh-badge"><span class="l">QQ</span><span class="v" style="background:#1e8b76">Aurabot</span></span></p>
+<p><a href="INSTALL.md">安装说明</a> · <a href="CHANGELOG.md">变更记录</a> · <a href="video/%E6%97%81%E7%99%BD%E7%A8%BF.md">视频文稿</a></p>
+</div>
+
+<h2>这是什么</h2>
+<p><code>dsh-aurabot-native-purge</code> 是一个独立的 DSH bundle。它注册固定的 agent preset <code>aurabot-native-purge</code>，让 Aurabot QQ 会话直接走 DSH Purge 原生装配。</p>
+<p>它解决三个具体问题：</p>
+<table>
+<thead>
+<tr>
+<th>旧行为</th>
+<th>现在的行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>complete: true</code> 让 persona 独占，Aurabot 的记忆、心情和时间上下文被截掉</td>
+<td>persona 不使用 <code>complete</code>，上下文段继续共存</td>
+</tr>
+<tr>
+<td>群聊容易误套主人私聊规则</td>
+<td>prefix 同时挂载 private 与 social 规则，按消息来源选择</td>
+</tr>
+<tr>
+<td>要求展开时仍被短句格式压回去</td>
+<td>suffix 明确覆盖篇幅、禁止降级和自我设限</td>
+</tr>
+</tbody></table>
+<h2>三条必须保留的规则</h2>
+<ol>
+<li>preset id 必须是 <code>aurabot-native-purge</code>。Aurabot 的访问层按这个 id 查找预设。</li>
+<li>persona 段不能添加 <code>complete: true</code>。否则 <code>aurabot-context</code> 等上下文段会被排除。</li>
+<li><code>{{aurabot_rules_private}}</code> 和 <code>{{aurabot_rules_social}}</code> 要同时进入 prefix，再由消息头部的 <code>【私聊】</code> 或 <code>【群聊 …】</code> 选择规则。</li>
+</ol>
+<h2>安装</h2>
+<h3>前置条件</h3>
+<ul>
+<li>DSH Desktop <code>&gt;= 0.2.1-rc.1 &lt; 0.3.0</code></li>
+<li><code>dsh-purge-community</code> 已应用并重启</li>
+<li><code>dsh-aurabot-qq</code> 已安装</li>
+<li>Node.js <code>&gt;= 22</code></li>
+</ul>
+<h3>通过插件管理器</h3>
+<p>选择本目录安装，或直接使用发布包 <code>dsh-aurabot-native-purge-1.1.0.zip</code>。</p>
+<h3>手工安装</h3>
+<pre><code class="language-powershell">pnpm --dir &quot;$env:USERPROFILE\.dsh\profiles\desktop&quot; remove &quot;@local/aurabot-native-purge&quot;
+pnpm --dir &quot;$env:USERPROFILE\.dsh\profiles\desktop&quot; add --save &quot;file:完整路径/dsh-aurabot-native-purge-project&quot;
+</code></pre>
+<p>安装后重启 DSH，再重建 Aurabot 会话。预设只在新建会话时读取。</p>
+<h2>群聊行为</h2>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>规则</th>
+<th>工具权限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主人私聊</td>
+<td>private</td>
+<td>完整</td>
+</tr>
+<tr>
+<td>群里普通成员发言</td>
+<td>social</td>
+<td>收起本机工具</td>
+</tr>
+<tr>
+<td>群里主人发言</td>
+<td>private</td>
+<td>完整</td>
+</tr>
+</tbody></table>
+<h2>验收清单</h2>
+<ul>
+<li>预设列表出现「Aurabot 原生 Purge」</li>
+<li>id 为 <code>aurabot-native-purge</code></li>
+<li>新会话能建立，没有 <code>Unknown agent preset</code></li>
+<li>没有 <code>toolFilter is no longer supported</code></li>
+<li>没有 <code>PlanModeConfig needs a non-empty section</code></li>
+<li>群里主人能使用工具</li>
+<li>群里普通成员按 social 规则处理</li>
+</ul>
+<p>完整步骤见 <a href="INSTALL.md">INSTALL.md</a>。</p>
+<h2>项目结构</h2>
+<pre><code class="language-text">cordis.patch.yml       bundle 注册补丁
+package.json           DSH bundle 元数据
+README.md              项目说明
+INSTALL.md             安装、验收、排查和回滚
+CHANGELOG.md           版本记录
+design-demos/          视频视觉方向板
+video/                 视频镜头工程、导演稿和旁白稿
+</code></pre>
+<h2>发布资产</h2>
+<ul>
+<li><code>dsh-aurabot-native-purge-1.1.0.zip</code> 插件安装包</li>
+<li><code>video/dsh-aurabot-native-purge-intro.mp4</code> 项目介绍视频</li>
+<li><code>video/旁白稿.md</code> 单独文稿</li>
+<li><code>video/导演稿.md</code> 分镜与视觉密度条款</li>
+</ul>
+<h2>已知边界</h2>
+<p>预设负责 DSH 系统提示装配与 Aurabot 规则分流。上游 provider 自身返回的过滤结果仍由 provider 决定。<code>opencode-go/*</code> 在 Aurabot 内需要 <code>x-opencode-session</code> 头。画图服务的 400 与本包无关。</p>
+<h2>许可证</h2>
+<p>MIT。项目不包含密钥和个人信息，也不主动建立外部网络连接。</p>
+</div>
+    </div>
+  </div>
+
+  <aside>
+    <div class="sidebox">
+      <h3>About</h3>
+      <p>Aurabot QQ 的 DSH 原生 Purge 预设包：按消息来源切换私聊/群聊规则，保留记忆、心情与时间上下文。</p>
+      <div class="tagrow">
+        <span class="tag">deepseek-harness</span><span class="tag">dsh-plugin</span>
+        <span class="tag">qq</span><span class="tag">purge</span><span class="tag">preset</span>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border-muted);margin:14px 0">
+      <p>⭐ 0 stars · 👁 0 watching · ⑂ 0 forks</p>
+      <p>Releases: <b>1</b> (v1.1.0)</p>
+      <p>License: MIT</p>
+    </div>
+    <div class="sidebox">
+      <h3>Releases</h3>
+      <p><b>v1.1.0</b> · Latest</p>
+      <p>独立插件包，双规则按来源切换，保留上下文</p>
+      <a href="#">+ 1 release</a>
+    </div>
+    <div class="sidebox">
+      <h3>项目视频</h3>
+      <p>2 分 14 秒 中文介绍片，1920×1080</p>
+      <p>见 <code>video/</code> 目录</p>
+    </div>
+  </aside>
+</main>
+
+<section id="release">
+  <div class="relhead">
+    <h1>Releases · YOUR-NAME/dsh-aurabot-native-purge</h1>
+    <div class="relmeta">1 release · Latest</div>
+  </div>
+  <div class="relbody">
+    <div class="relcard">
+      <div class="reltop">
+        <span class="pill latest">Latest</span>
+        <span class="reltitle">v1.1.0</span>
+        <span style="margin-left:auto;color:var(--fg-muted);font-size:12px">2026-11-27</span>
+      </div>
+      <div class="relmd">
+        <h3>中文</h3>
+        <p><b>新增</b></p>
+        <ul>
+          <li>独立的 <code>dsh-aurabot-native-purge</code> bundle</li>
+          <li>固定 preset id <code>aurabot-native-purge</code></li>
+          <li>private / social 双规则按消息来源自动选择</li>
+          <li>群聊主人例外条款</li>
+          <li>保留 Aurabot 记忆、心情和时间上下文</li>
+          <li>安装、验收、排查和回滚文档</li>
+        </ul>
+        <p><b>修复</b></p>
+        <ul>
+          <li>移除 persona 的 <code>complete: true</code> 依赖</li>
+          <li>移除 DSH 新版不支持的旧字段</li>
+          <li>为 plan mode 补齐必填的 <code>section</code></li>
+        </ul>
+        <h3>English</h3>
+        <p>Standalone bundle, fixed preset id, automatic private/social rule selection, preserved context, and full install/verify/rollback docs.</p>
+      </div>
+      <div class="assetbox">
+        <div class="ah">Assets</div>
+        <div class="asset">📦 dsh-aurabot-native-purge-1.1.0.zip<span class="size">8.5 KB</span></div>
+        <div class="asset">🎬 dsh-aurabot-native-purge-intro.mp4<span class="size">31.7 MB</span></div>
+        <div class="asset">📄 Source code (zip)<span class="size">—</span></div>
+        <div class="asset">📄 Source code (tar.gz)<span class="size">—</span></div>
+      </div>
+    </div>
+    <aside>
+      <div class="sidebox">
+        <h3>发布清单</h3>
+        <p>Tag: <code>v1.1.0</code></p>
+        <p>Target: <code>main</code></p>
+        <p>Assets: 2 个上传文件</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="video">
+  <div class="videowrap">
+    <div class="videocard">
+      <video src="file:///C:/Users/蛟龙/Downloads/dsh-aurabot-native-purge-project/video/dsh-aurabot-native-purge-intro.mp4" controls preload="metadata"></video>
+      <div class="videometa">dsh-aurabot-native-purge-intro.mp4 · 2:14 · 1920×1080 · 31.7 MB</div>
+    </div>
+  </div>
+</section>
+
+<div class="switchbar">
+  <button id="b1" class="on" onclick="show('codepage',this)">仓库首页</button>
+  <button id="b2" onclick="show('release',this)">Release 页</button>
+  <button id="b3" onclick="show('video',this)">视频预览</button>
+</div>
+
+<script>
+function show(id, btn){
+  ['codepage','release','video'].forEach(x => document.getElementById(x).style.display = 'none');
+  document.getElementById(id).style.display = (id === 'codepage' ? 'grid' : 'block');
+  document.querySelectorAll('.switchbar button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "dsh-aurabot-native-purge",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Aurabot QQ 原生 Purge 预设包：私聊/群聊双规则自动切换、主人例外、无格式压制覆盖层",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": ["dsh", "aurabot", "purge", "qq", "preset"],
+  "engines": {
+    "node": ">=22"
+  }
+}
