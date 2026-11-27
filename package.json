@@ -10,6 +10,12 @@
     }
   },
   "keywords": ["dsh", "aurabot", "purge", "qq", "preset"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/belly001/dsh-aurabot-native-purge.git"
+  },
+  "homepage": "https://github.com/belly001/dsh-aurabot-native-purge#readme",
   "engines": {
     "node": ">=22"
   }
