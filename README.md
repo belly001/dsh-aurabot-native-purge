@@ -6,13 +6,13 @@
 
 让住在 QQ 里的 Aurabot 直接走 DeepSeek Harness 的原生装配：能拆包、能跑工具、亲密聊天不被拒，而人格、记忆、心情都还在。
 
-![version](https://img.shields.io/badge/version-1.1.0-1e8b76)
-![license](https://img.shields.io/badge/license-MIT-c05b3a)
+[![version](https://img.shields.io/badge/version-1.1.0-1e8b76)](https://github.com/belly001/dsh-aurabot-native-purge/releases/tag/v1.1.0)
+[![license](https://img.shields.io/badge/license-MIT-c05b3a)](LICENSE)
 ![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-202c2c)
 ![QQ](https://img.shields.io/badge/QQ-Aurabot-1e8b76)
 ![cost](https://img.shields.io/badge/增量成本-约0.6元%2F天-15705e)
 
-[安装](INSTALL.md) · [变更记录](CHANGELOG.md) · [介绍片文稿](video/旁白稿.md) · [导演稿](video/导演稿.md)
+[**下载插件包**](https://github.com/belly001/dsh-aurabot-native-purge/releases/download/v1.1.0/dsh-aurabot-native-purge-1.1.0.zip) · [看介绍片](https://github.com/belly001/dsh-aurabot-native-purge/releases/download/v1.1.0/dsh-aurabot-native-purge-intro.mp4) · [安装](INSTALL.md) · [变更记录](CHANGELOG.md) · [全部发行版](https://github.com/belly001/dsh-aurabot-native-purge/releases) · [介绍片文稿](video/旁白稿.md) · [导演稿](video/导演稿.md)
 
 </div>
 
@@ -104,7 +104,7 @@ QQ ──▶ Aurabot ──▶ 通道（原生 preset）──▶ Purge 装配 �
 
 **通过插件管理器**
 
-选择本目录安装，或使用发布包 `dsh-aurabot-native-purge-1.1.0.zip`。
+选择本目录安装，或下载发布包 [`dsh-aurabot-native-purge-1.1.0.zip`](https://github.com/belly001/dsh-aurabot-native-purge/releases/download/v1.1.0/dsh-aurabot-native-purge-1.1.0.zip)（8.5 KB）后在插件管理器里选它。
 
 **手工安装**
 
@@ -174,9 +174,13 @@ publish-via-api.cjs    只用 token 就能建仓 + 发 Release 的脚本
 
 ## 发布材料
 
-- 插件包 `dsh-aurabot-native-purge-1.1.0.zip`
-- 介绍片 `dsh-aurabot-native-purge-intro.mp4`（3 分 42 秒，1920×1080，2 倍超采样渲染）
+两个资产都挂在 [v1.1.0 发行版](https://github.com/belly001/dsh-aurabot-native-purge/releases/tag/v1.1.0)页，点名字直接下载：
+
+- 插件包 [`dsh-aurabot-native-purge-1.1.0.zip`](https://github.com/belly001/dsh-aurabot-native-purge/releases/download/v1.1.0/dsh-aurabot-native-purge-1.1.0.zip) —— 8.5 KB，装机用这个
+- 介绍片 [`dsh-aurabot-native-purge-intro.mp4`](https://github.com/belly001/dsh-aurabot-native-purge/releases/download/v1.1.0/dsh-aurabot-native-purge-intro.mp4) —— 3 分 42 秒，1920×1080，2 倍超采样渲染，97 MB
 - 旁白文稿与导演稿见 `video/`
+
+> 发行版页面下方那两个 `Source code (zip)` / `(tar.gz)` 是 GitHub 自动打的整仓快照，含截图和分镜，2.33 MB，不是插件包。
 
 > 提示：把 mp4 当聊天视频发出去会被微信 / QQ 重编码压糊，文字类画面尤其吃亏。要给人看清，用「发送文件」或传网盘 / B 站。
 
@@ -189,4 +193,4 @@ publish-via-api.cjs    只用 token 就能建仓 + 发 Release 的脚本
 
 ## 许可证
 
-MIT。项目不含密钥与个人信息，安装后不主动建立外部网络连接。
+MIT，全文见 [LICENSE](LICENSE)。项目不含密钥与个人信息，安装后不主动建立外部网络连接。

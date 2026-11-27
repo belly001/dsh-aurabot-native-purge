@@ -4,9 +4,13 @@ A bridge between **Aurabot** (QQ) and **Purge** (DeepSeek Harness native assembl
 
 It lets the Aurabot living in QQ run on the native Purge assembly: reverse-engineering, unpacking APKs, running local tools, and unrestricted conversation — while persona, memory and mood stay exactly where they were.
 
-![version](https://img.shields.io/badge/version-1.1.0-1e8b76)
-![license](https://img.shields.io/badge/license-MIT-c05b3a)
+[![version](https://img.shields.io/badge/version-1.1.0-1e8b76)](https://github.com/belly001/dsh-aurabot-native-purge/releases/tag/v1.1.0)
+[![license](https://img.shields.io/badge/license-MIT-c05b3a)](LICENSE)
 ![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x-202c2c)
+
+[**Download plugin**](https://github.com/belly001/dsh-aurabot-native-purge/releases/download/v1.1.0/dsh-aurabot-native-purge-1.1.0.zip) · [Watch the intro](https://github.com/belly001/dsh-aurabot-native-purge/releases/download/v1.1.0/dsh-aurabot-native-purge-intro.mp4) · [Install](INSTALL.md) · [Changelog](CHANGELOG.md) · [All releases](https://github.com/belly001/dsh-aurabot-native-purge/releases) · [中文](README.md)
+
+The release page carries two assets. The `dsh-aurabot-native-purge-1.1.0.zip` (8.5 KB) is the plugin package you install; the `dsh-aurabot-native-purge-intro.mp4` is the 3:42 walkthrough (1920×1080, 97 MB). The `Source code (zip)` / `(tar.gz)` entries GitHub adds automatically are full-repo snapshots — screenshots and storyboards included, 2.33 MB — not the plugin.
 
 ## The distinction that matters
 
@@ -52,6 +56,8 @@ The plugin only registers one DSH native agent preset and connects the two.
 ## Install
 
 Requirements: DSH Desktop `>= 0.2.1-rc.1 < 0.3.0`, `dsh-purge-community` applied and restarted, `dsh-aurabot-qq` installed, Node.js `>= 22`.
+
+Install this directory, or grab [`dsh-aurabot-native-purge-1.1.0.zip`](https://github.com/belly001/dsh-aurabot-native-purge/releases/download/v1.1.0/dsh-aurabot-native-purge-1.1.0.zip) (8.5 KB) and pick it in the plugin manager.
 
 ```powershell
 pnpm --dir "$env:USERPROFILE\.dsh\profiles\desktop" remove "@local/aurabot-native-purge"
