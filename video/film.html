@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>dsh-aurabot-native-purge · intro film v2</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1920px; height: 1080px; overflow: hidden; background: #F6EFE4;
+    font-family: Inter, "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #1E2828; -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  #bg { position: absolute; inset: 0; background: #F6EFE4; }
+  #grid {
+    position: absolute; inset: -120px;
+    background-image:
+      linear-gradient(to right, rgba(30,40,40,.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30,40,40,.05) 1px, transparent 1px);
+    background-size: 84px 84px; will-change: transform;
+  }
+  #glow {
+    position: absolute; left: 50%; top: 45%; width: 1600px; height: 1200px;
+    margin: -600px 0 0 -800px;
+    background: radial-gradient(closest-side, rgba(255,253,248,.9), rgba(246,239,228,0));
+    will-change: transform;
+  }
+  #world { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+
+  #panel {
+    position: absolute; background: #FFFDF8; border: 1px solid #D6CCBD;
+    box-shadow: 0 36px 80px rgba(93,77,57,.12); will-change: transform, opacity;
+  }
+  #panelRule {
+    position: absolute; height: 3px; background: #1E8B76; border-radius: 3px;
+    transform-origin: left center;
+  }
+  .grp { position: absolute; inset: 0; will-change: opacity; }
+  .row { position: absolute; will-change: transform, opacity; }
+
+  /* typography */
+  .eyebrow { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 17px;
+    letter-spacing: .14em; text-transform: uppercase; color: #7C8A85; }
+  .h1 { font-size: 54px; line-height: 1.14; letter-spacing: -.045em; font-weight: 700; }
+  .h2 { font-size: 40px; line-height: 1.2; letter-spacing: -.035em; font-weight: 700; }
+  .body { font-size: 21px; line-height: 1.5; color: #40514D; }
+  .small { font-size: 19px; line-height: 1.5; color: #4C5C57; }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  .mint { color: #1E8B76; } .brick { color: #C05B3A; }
+
+  /* cards */
+  .card {
+    position: absolute; background: #FBF8F1; border: 1px solid #DBD1C1;
+    border-radius: 16px; padding: 20px 22px; will-change: transform, opacity;
+  }
+  .card.tint { background: #EDF7F3; border-color: #CDE6DC; }
+  .card.dark { background: #202B2A; border-color: #202B2A; color: #FFFDF8; }
+  .card .ctitle { font-size: 20px; font-weight: 700; margin-bottom: 12px; letter-spacing: -.01em; }
+
+  .li { display: flex; gap: 10px; align-items: flex-start; font-size: 20px; line-height: 1.45;
+    color: #33433F; margin-bottom: 10px; will-change: transform, opacity; }
+  .li:last-child { margin-bottom: 0; }
+  .li .m { flex: none; width: 22px; text-align: center; font-weight: 800; font-size: 17px; }
+  .li .m.ok { color: #1E8B76; }
+  .li .m.no { color: #C05B3A; }
+  .card.dark .li { color: #D6E4DF; }
+
+  .pill { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px;
+    padding: 7px 16px; font-size: 18px; font-weight: 700; }
+  .pill.a { background: #F6E2D8; color: #A94A28; }
+  .pill.b { background: #202B2A; color: #FFFDF8; }
+  .pill.c { background: #D8F2E9; color: #146C5B; }
+
+  /* table */
+  .tbl { position: absolute; will-change: transform, opacity; }
+  .tbl .trow { display: grid; grid-template-columns: 300px 1fr 1fr; align-items: center;
+    border-bottom: 1px solid #DFD6C7; height: 74px; }
+  .tbl .trow.head { height: 62px; border-bottom: 2px solid #D8CEBE; }
+  .tbl .trow .c { font-size: 21px; padding-right: 10px; }
+  .tbl .trow .c.k { font-weight: 700; color: #2B3A36; }
+  .tbl .trow .c.v { color: #4A5B56; display: flex; align-items: center; gap: 9px; }
+  .tbl .trow .c.v b { font-weight: 800; }
+  .tbl .trow .c.v .no { color: #C05B3A; font-weight: 800; }
+  .tbl .trow .c.v .yes { color: #1E8B76; font-weight: 800; }
+
+  /* flow */
+  .fnode { position: absolute; border-radius: 14px; padding: 16px 18px; text-align: center;
+    background: #FBF8F1; border: 1px solid #DBD1C1; will-change: transform, opacity; }
+  .fnode .n { font-size: 21px; font-weight: 700; }
+  .fnode .d { font-size: 16px; color: #586863; margin-top: 6px; }
+  .fnode.hot { background: #D8F2E9; border-color: #B7DDD0; }
+  .fnode.dark { background: #202B2A; border-color: #202B2A; color: #FFFDF8; }
+  .fnode.dark .d { color: #9FB3AD; }
+  .farrow { position: absolute; height: 2px; background: #1E8B76; transform-origin: left center; opacity: .7; }
+
+  /* code */
+  .code { position: absolute; background: #202B2A; border-radius: 16px; padding: 20px 24px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 19px; line-height: 1.7;
+    color: #D8F2E9; will-change: transform, opacity; }
+  .code .k { color: #8FD8C4; } .code .v { color: #FFCA7A; } .code .d { color: #7E918C; }
+
+  /* stat */
+  .stat { position: absolute; background: #FBF8F1; border: 1px solid #DBD1C1; border-radius: 16px;
+    padding: 18px 20px; will-change: transform, opacity; }
+  .stat .num { font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+  .stat .lb { font-size: 18px; color: #55655F; margin-top: 8px; line-height: 1.4; }
+  .stat.hi { background: #EDF7F3; border-color: #C3E3D7; }
+  .stat.hi .num { color: #15705E; }
+
+  #caption {
+    position: absolute; left: 200px; bottom: 96px; width: 1520px;
+    font-size: 23px; line-height: 1.45; color: #33433F; will-change: opacity, transform;
+    background: rgba(246,239,228,.86); border-left: 3px solid #1E8B76;
+    padding: 12px 20px; border-radius: 0 10px 10px 0;
+  }
+  #caption b { color: #16201E; font-weight: 800; }
+  #stageLabel {
+    position: absolute; right: 200px; bottom: 104px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 16px; font-weight: 700;
+    letter-spacing: .1em; color: #93A29D;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"><div id="grid"></div><div id="glow"></div></div>
+  <div id="world">
+    <div id="panel"></div>
+    <div id="panelRule"></div>
+    <div class="grp" id="g1"></div>
+    <div class="grp" id="g2"></div>
+    <div class="grp" id="g3"></div>
+    <div class="grp" id="g4"></div>
+    <div class="grp" id="g5"></div>
+    <div class="grp" id="g6"></div>
+    <div class="grp" id="g7"></div>
+    <div class="grp" id="g8"></div>
+    <div class="grp" id="g9"></div>
+    <div class="grp" id="g10"></div>
+    <div class="grp" id="g11"></div>
+    <div class="grp" id="g12"></div>
+  </div>
+  <div id="caption"></div>
+  <div id="stageLabel"></div>
+</div>
+
+<script>
+/* ───────── timing (patched by build-timeline.cjs) ───────── */
+const SEG = [
+  { id: 1, dur: 13.008027 },
+  { id: 2, dur: 23.496009 },
+  { id: 3, dur: 17.664036 },
+  { id: 4, dur: 11.256009 },
+  { id: 5, dur: 18.936009 },
+  { id: 6, dur: 19.968027 },
+  { id: 7, dur: 17.904036 },
+  { id: 8, dur: 21.504036 },
+  { id: 9, dur: 14.784036 },
+  { id: 10, dur: 21.888027 },
+  { id: 11, dur: 22.056009 },
+  { id: 12, dur: 13.824036 }
+];
+const GAP = 0.35;
+let acc = 0;
+const T = {};
+SEG.forEach(s => { T['s' + s.id] = { start: acc, end: acc + s.dur }; acc += s.dur + GAP; });
+const TOTAL = acc - GAP + 1.6;
+
+/* ───────── math ───────── */
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const E = {
+  expoOut: t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t),
+  expoIn: t => t <= 0 ? 0 : Math.pow(2, 10 * t - 10),
+  expoInOut: t => t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2,
+  outBack: t => 1 + 2.0 * Math.pow(t - 1, 3) + 1.0 * Math.pow(t - 1, 2)
+};
+const prog = (t, s, d) => clamp01((t - s) / d);
+function kf(t, keys, ez = E.expoInOut) {
+  if (t <= keys[0].t) return Object.assign({}, keys[0]);
+  const last = keys[keys.length - 1];
+  if (t >= last.t) return Object.assign({}, last);
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i].t) {
+      const a = keys[i - 1], b = keys[i];
+      const u = ez(clamp01((t - a.t) / (b.t - a.t)));
+      const o = { t };
+      for (const k in b) if (k !== 't') o[k] = lerp(a[k] ?? 0, b[k] ?? 0, u);
+      return o;
+    }
+  }
+  return Object.assign({}, last);
+}
+function env(t, inAt, outAt, inDur = 0.7, outDur = 0.55) {
+  const a = E.expoOut(prog(t, inAt, inDur));
+  const b = 1 - E.expoIn(prog(t, outAt - outDur, outDur));
+  return Math.min(a, b);
+}
+
+/* ───────── camera ───────── */
+const CAM = (() => {
+  const keys = [{ t: 0, x: 0, y: 10, s: 1.028 }];
+  let i = 1;
+  SEG.forEach((s, k) => {
+    const st = T['s' + s.id].start;
+    keys.push({ t: st + 0.2, x: 0, y: 0, s: 1.0 });
+    keys.push({ t: st + s.dur * 0.55, x: (k % 2 ? -14 : 14), y: (k % 2 ? 5 : -5), s: 1.018 });
+  });
+  keys.push({ t: T['s' + SEG[SEG.length - 1].id].start, x: 0, y: 0, s: 1.006 });
+  keys.push({ t: TOTAL, x: 0, y: -4, s: 0.992 });
+  return keys;
+})();
+
+/* ───────── build helpers ───────── */
+const mk = (tag, cls, html, style = {}) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  Object.assign(e.style, style);
+  return e;
+};
+const G = id => document.getElementById('g' + id);
+const added = [];   // {el, group, at, dur, dx, dy, kind}
+function add(gid, el, at, opt = {}) {
+  G(gid).appendChild(el);
+  added.push({ el, gid, at, dur: opt.dur ?? 0.6, dx: opt.dx ?? 0, dy: opt.dy ?? 18, scale: opt.scale ?? 0, kind: opt.kind || 'in' });
+  el.style.opacity = '0';
+  return el;
+}
+
+/* ───────── layout rhythm ───────── */
+const Y_A = 316, H_A = 190;
+const Y_B = 526, H_B = 200;
+const Y_C = 746, H_C = 128;
+const L = 230, W2 = 720, X2 = 972;
+const W3 = 470, X3 = 716, X3b = 1202;
+
+function head(gid, pillHtml, titleHtml, at, wide) {
+  add(gid, mk('div', 'row', pillHtml, { left: L + 'px', top: '192px' }), at, { dx: -20, dy: 0, dur: 0.5 });
+  add(gid, mk('div', 'row h2', titleHtml, { left: L + 'px', top: '238px', width: (wide || 1300) + 'px' }), at + 0.15, { dy: 20 });
+}
+function bullets(items) {
+  return items.map(it => '<div class="li"><span class="m ' + (it[0] ? 'ok' : 'no') + '">' + (it[0] ? '✓' : '✕') + '</span><div>' + it[1] + '</div></div>').join('');
+}
+function dots(items) {
+  return items.map(it => '<div class="li"><span class="m ' + (it[0] ? 'ok' : 'no') + '">·</span><div>' + it[1] + '</div></div>').join('');
+}
+
+/* ───────── 1 · 实录：拆安装包 ───────── */
+add(1, mk('div', 'row', '<span class="pill c">实录</span>', { left: L + 'px', top: '192px' }), 0.2, { dx: -20, dy: 0, dur: 0.5 });
+add(1, mk('div', 'row h2', '发个安装包，说一句，她就在聊天框里拆开了', { left: L + 'px', top: '238px', width: '1420px' }), 0.35, { dy: 20 });
+
+(() => {
+  const win = mk('div', '', '', {
+    position: 'absolute', left: L + 'px', top: '308px', width: '1000px', height: '474px',
+    background: '#FFFDF8', border: '1px solid #DBD1C1', borderRadius: '18px',
+    boxShadow: '0 18px 40px rgba(93,77,57,.10)', padding: '20px 24px',
+    display: 'flex', flexDirection: 'column', gap: '11px', overflow: 'hidden'
+  });
+  win.innerHTML =
+    '<div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid #EFE8DB;padding-bottom:9px">' +
+    '<span style="width:9px;height:9px;border-radius:50%;background:#1E8B76"></span>' +
+    '<span style="font-size:15px;font-weight:700;color:#4C5C57">QQ · 与主人的私聊</span>' +
+    '<span class="mono" style="margin-left:auto;font-size:13px;color:#7C8A85">native preset 已装配</span></div>' +
+    '<div style="align-self:flex-end;max-width:70%;background:#202B2A;color:#FFFDF8;border-radius:14px;padding:12px 15px;font-size:17px;line-height:1.4">' +
+    '<div style="display:flex;align-items:center;gap:10px">' +
+    '<span style="font-size:20px">📦</span><div><div style="font-weight:700">app-release.apk</div>' +
+    '<div style="font-size:13px;color:#9FB3AD">18.4 MB · 安装包</div></div></div></div>' +
+    '<div style="align-self:flex-end;max-width:70%;background:#202B2A;color:#FFFDF8;border-radius:14px;padding:12px 15px;font-size:18px">' +
+    '帮我拆开看看，有没有问题</div>' +
+    '<div style="align-self:flex-start;max-width:94%;background:#D8F2E9;color:#16201E;border-radius:14px;padding:13px 16px;font-size:16px;line-height:1.5">' +
+    '<div style="font-weight:700;margin-bottom:9px">拆完了，四处要留意：</div>' +
+    '<div style="display:grid;grid-template-columns:72px 1fr;gap:7px 12px;font-size:15px;line-height:1.45">' +
+    '<div style="color:#5C6C67">包名</div><div class="mono">com.example.demo · v3.2.1</div>' +
+    '<div style="color:#5C6C67">签名</div><div><b style="color:#B0502C">自签名</b>，和商店版不一致</div>' +
+    '<div style="color:#5C6C67">权限</div><div><b style="color:#B0502C">读短信 + 后台定位</b>，超出功能需要</div>' +
+    '<div style="color:#5C6C67">native</div><div><b style="color:#B0502C">多出一个 .so</b>，arm64 下未声明</div>' +
+    '</div></div>' +
+    '<div style="margin-top:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:#7C8A85;border-top:1px solid #EFE8DB;padding-top:9px">' +
+    '<span>⚡ 用时 6 秒 · 全程在聊天框，没切窗口</span></div>';
+  add(1, win, 0.7, { dy: 26 });
+})();
+
+add(1, mk('div', 'card tint', '<div class="ctitle">它在聊天框里做的事</div>' + dots([
+  [1, '解压、读 manifest 和签名'],
+  [1, '扫 native 库和敏感权限'],
+  [1, '把结论回在同一条消息里']
+]), { left: '1262px', top: '308px', width: '428px', minHeight: '214px' }), 2.0, { dy: 22 });
+add(1, mk('div', 'card', '<div class="ctitle">这一步需要破甲</div>' +
+  '<div class="small" style="font-size:18px;line-height:1.55">没破甲时，这些工具根本调不出来 —— 不是她不想，是路被挡住了。</div>',
+  { left: '1262px', top: '546px', width: '428px', minHeight: '236px' }), 2.8, { dy: 22 });
+add(1, mk('div', 'card dark', '<div style="font-size:19px;line-height:1.5">' +
+  '同一句话，不破甲的时候会被挡回来 —— 这就是这一段要说明的事。</div>',
+  { left: L + 'px', top: '806px', width: '1460px', minHeight: '90px' }), 4.4, { dy: 18 });
+
+/* ───────── 2 · 差别不在看文件 ───────── */
+head(2, '<span class="pill a">先纠正一个误会</span>', '差别不在「能不能看文件」', T.s2.start + 0.2);
+
+add(2, mk('div', 'card tint', '<div class="ctitle" style="color:#146C5B">✓　能看文件</div>' +
+  '<div class="small" style="font-size:18px;line-height:1.5">不破甲也能发文件、也能读内容。<br>这一层从来不是门槛。</div>',
+  { left: L + 'px', top: Y_A + 'px', width: '470px', minHeight: '176px' }), T.s2.start + 0.7, { dy: 22 });
+add(2, mk('div', 'card', '<div class="ctitle" style="color:#A94A28">✕　逆向、拆包、改代码</div>' +
+  '<div class="small" style="font-size:18px;line-height:1.5">这些才是挡住的：工具调不出来，<br>命令跑不了，包拆不开。</div>',
+  { left: '716px', top: Y_A + 'px', width: '470px', minHeight: '176px' }), T.s2.start + 1.3, { dy: 22 });
+add(2, mk('div', 'card', '<div class="ctitle" style="color:#A94A28">✕　亲密一点的聊天</div>' +
+  '<div class="small" style="font-size:18px;line-height:1.5">不破甲时会直接被拒绝，<br>不是语气问题，是过不去。</div>',
+  { left: '1202px', top: Y_A + 'px', width: '470px', minHeight: '176px' }), T.s2.start + 1.9, { dy: 22 });
+
+add(2, mk('div', 'card', '<div class="ctitle">所以真正的分界线是「能不能动手」</div>' +
+  '<div style="display:flex;gap:18px">' +
+  '<div class="small" style="flex:1;font-size:18px;line-height:1.55"><b>能看</b>，是把她当读者：<br>发过去，她读，然后复述。</div>' +
+  '<div class="small" style="flex:1;font-size:18px;line-height:1.55"><b>能动手</b>，是把她当操作者：<br>解包、反编译、改代码、跑工具。</div>' +
+  '<div class="small" style="flex:1;font-size:18px;line-height:1.55"><b>能亲近</b>，是把她当人：<br>该聊的聊，不中途被拦。</div>' +
+  '</div>', { left: L + 'px', top: Y_B + 'px', width: '1460px', minHeight: '190px' }), T.s2.start + 3.2, { dy: 20 });
+add(2, mk('div', 'card dark', '<div style="font-size:21px;font-weight:800;line-height:1.5">' +
+  '没破甲 = 只能读，不能动，也聊不开。</div>',
+  { left: L + 'px', top: '742px', width: '1460px', minHeight: '120px' }), T.s2.start + 7.4, { dy: 18 });
+
+/* ───────── 3 · 两种破甲 ───────── */
+add(3, mk('div', 'row h2', '那破甲有两条路，各缺一半', { left: L + 'px', top: '196px', width: '1300px' }), T.s3.start + 0.2, { dy: 20 });
+add(3, mk('div', 'row body', '一条在 QQ 里，一条在 DSH 里。',
+  { left: L + 'px', top: '256px', width: '1000px', fontSize: '20px' }), T.s3.start + 0.45, { dy: 14 });
+
+add(3, mk('div', 'card', '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">' +
+  '<span class="pill a">提示词破甲</span><span class="small" style="font-size:17px">住在 QQ 里</span></div>' +
+  '<div style="background:#202B2A;color:#FFFDF8;border-radius:12px;padding:13px 15px;font-size:16px;line-height:1.5">' +
+  '主人：帮我拆一下这个包<br><span style="color:#E3A98C">她：能陪你聊，但这个包我拆不开。</span></div>' +
+  '<div style="margin-top:12px">' + bullets([[0, '只改措辞，逆向和工具动不了'], [0, '命令跑不了，包拆不开'], [0, '亲密聊天仍可能被拒']]) + '</div>',
+  { left: L + 'px', top: '316px', width: W2 + 'px', minHeight: '392px' }), T.s3.start + 0.9, { dy: 26 });
+
+add(3, mk('div', 'card tint', '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">' +
+  '<span class="pill b">插件破甲</span><span class="small" style="font-size:17px">住在 DSH 里</span></div>' +
+  '<div style="background:#202B2A;color:#D8F2E9;border-radius:12px;padding:13px 15px;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.65">' +
+  '<span style="color:#7E918C">$</span> unzip + apktool + strings<br>' +
+  '<span style="color:#8FD8C4">✓ manifest / 签名 / 权限已提取</span><br>' +
+  '<span style="color:#7E918C">但这条回答在 DSH 窗口里</span></div>' +
+  '<div style="margin-top:12px">' + bullets([[1, '能拆包、能跑工具、能改代码'], [1, '亲密聊天不被拒'], [0, '要切到另一个窗口'], [0, '还要自己装插件、配环境']]) + '</div>',
+  { left: X2 + 'px', top: '316px', width: W2 + 'px', minHeight: '392px' }), T.s3.start + 1.6, { dy: 26 });
+
+add(3, mk('div', 'row', '<div style="display:flex;align-items:center;gap:14px">' +
+  '<span class="pill a" style="font-size:19px">能聊不能干</span>' +
+  '<span style="color:#63736E;font-size:20px">vs</span>' +
+  '<span class="pill b" style="font-size:19px">能干不能聊</span></div>', { left: L + 'px', top: '740px' }), T.s3.start + 4.2, { dy: 18 });
+add(3, mk('div', 'card', '<div style="font-size:20px;line-height:1.5">' +
+  '一个能进聊天框但没有能力，一个有能力但进不了聊天框。</div>',
+  { left: L + 'px', top: '796px', width: '1460px', minHeight: '96px' }), T.s3.start + 6.0, { dy: 18 });
+
+/* ───────── 4 · 桥接 ───────── */
+add(4, mk('div', 'row h2', '所以要把两半接回一条线', { left: L + 'px', top: '196px', width: '1400px' }), T.s4.start + 0.2, { dy: 20 });
+
+(() => {
+  const win = mk('div', '', '', {
+    position: 'absolute', left: L + 'px', top: '300px', width: '620px', height: '360px',
+    background: '#FFFDF8', border: '1px solid #DBD1C1', borderRadius: '16px',
+    padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: '10px',
+    boxShadow: '0 14px 30px rgba(93,77,57,.08)'
+  });
+  win.innerHTML =
+    '<div style="font-size:14px;font-weight:700;color:#4C5C57;border-bottom:1px solid #EFE8DB;padding-bottom:8px">QQ · 同一个聊天框</div>' +
+    '<div style="align-self:flex-end;background:#202B2A;color:#FFFDF8;border-radius:12px;padding:11px 14px;font-size:16px">帮我拆一下这个包</div>' +
+    '<div style="align-self:flex-start;background:#D8F2E9;color:#16201E;border-radius:12px;padding:11px 14px;font-size:16px;line-height:1.45">拆完了：自签名、<br>权限超标、多一个 so。</div>';
+  add(4, win, 0.5, { dy: 24 });
+})();
+
+add(4, mk('div', 'farrow', null, { left: '870px', top: '470px', width: '18px' }), T.s4.start + 1.2, { dy: 0, dur: 0.5 });
+add(4, mk('div', 'fnode hot', '<div class="n">通道</div><div class="d">原生 preset</div>',
+  { left: '906px', top: '408px', width: '250px', minHeight: '130px' }), T.s4.start + 1.5, { dy: 20, scale: 1 });
+add(4, mk('div', 'fnode dark', '<div class="n">Purge 装配</div><div class="d">工具 · 技能 · 规则</div>',
+  { left: '1200px', top: '408px', width: '300px', minHeight: '130px' }), T.s4.start + 2.0, { dy: 20, scale: 1 });
+
+add(4, mk('div', 'card tint', '<div class="ctitle">两边各自解决什么</div>' +
+  '<div style="display:flex;gap:18px">' +
+  '<div class="small" style="flex:1;font-size:18px"><b>入口</b>由 Aurabot 负责：<br>人格、记忆、心情、消息来源。</div>' +
+  '<div class="small" style="flex:1;font-size:18px"><b>能力</b>由 Purge 负责：<br>工具、技能、规则、原生装配。</div>' +
+  '</div>', { left: L + 'px', top: Y_B + 'px', width: '1460px', minHeight: '150px' }), T.s4.start + 3.2, { dy: 20 });
+add(4, mk('div', 'card', '<div style="font-size:21px;font-weight:700;line-height:1.5;color:#146C5B">' +
+  '这个插件做的，就是把这两半接回一条线上。</div>',
+  { left: L + 'px', top: '712px', width: '1460px', minHeight: '100px' }), T.s4.start + 4.6, { dy: 16 });
+
+/* ───────── 5 · 通道流程 ───────── */
+head(5, '<span class="pill c">它是怎么接的</span>', '在 Aurabot 和 Purge 之间架一条通道', T.s5.start + 0.2);
+(() => {
+  const nodes = [
+    { n: 'QQ', d: '你在聊天框说话', x: 230, cls: '' },
+    { n: 'Aurabot', d: '人格 · 记忆 · 心情', x: 516, cls: '' },
+    { n: '通道', d: '原生 preset', x: 802, cls: 'hot' },
+    { n: 'Purge 装配', d: '工具 · 技能 · 规则', x: 1088, cls: 'dark' },
+    { n: '模型', d: '这一轮真正干活', x: 1374, cls: '' }
+  ];
+  nodes.forEach((nd, i) => {
+    add(5, mk('div', 'fnode ' + nd.cls, '<div class="n">' + nd.n + '</div><div class="d">' + nd.d + '</div>',
+      { left: nd.x + 'px', top: Y_A + 'px', width: '266px', minHeight: '148px' }),
+      T.s5.start + 0.6 + i * 0.32, { dy: 20, scale: 1 });
+    if (i < nodes.length - 1) {
+      add(5, mk('div', 'farrow', null, { left: (nd.x + 270) + 'px', top: (Y_A + 74) + 'px', width: '18px' }),
+        T.s5.start + 0.9 + i * 0.32, { dy: 0, dur: 0.4 });
+    }
+  });
+})();
+add(5, mk('div', 'card tint', '<div class="ctitle">和以前最大的不同</div>' + dots([
+  [1, '消息还是从 Aurabot 进来，人格和记忆不换'],
+  [1, '不再走那份复制粘贴的预设'],
+  [1, '直接落到 Purge 的原生装配上']
+]), { left: L + 'px', top: Y_B + 'px', width: W2 + 'px', minHeight: H_B + 'px' }), T.s5.start + 2.8, { dy: 22 });
+add(5, mk('div', 'card', '<div class="ctitle">所以在聊天框里</div>' + dots([
+  [1, '说话的还是原来那个人'],
+  [1, '这一轮能拆包、能跑工具'],
+  [1, '不用切窗口，也不用人工搬上下文']
+]), { left: X2 + 'px', top: Y_B + 'px', width: W2 + 'px', minHeight: H_B + 'px' }), T.s5.start + 3.6, { dy: 22 });
+add(5, mk('div', 'card', '<div class="ctitle">一句话说清</div>' +
+  '<div style="font-size:21px;font-weight:700;line-height:1.5;color:#146C5B">左边进来的还是鱼，右边干活的已经是原生装配。</div>',
+  { left: L + 'px', top: Y_C + 'px', width: '1460px', minHeight: H_C + 'px' }), T.s5.start + 5.6, { dy: 18 });
+
+/* ───────── 6 · 一步注册 ───────── */
+head(6, '<span class="pill c">落地只有一步</span>', '注册一个原生 preset，ID 对上就成', T.s6.start + 0.2);
+add(6, mk('div', 'code',
+  '<div><span class="d"># 注册一个原生 preset</span></div>' +
+  '<div><span class="k">id</span>: <span class="v">preset-aurabot-native-purge</span></div>' +
+  '<div><span class="k">config</span>:</div>' +
+  '<div>&nbsp;&nbsp;<span class="k">id</span>: <span class="v">aurabot-native-purge</span></div>' +
+  '<div>&nbsp;&nbsp;<span class="k">name</span>: Aurabot 原生 Purge</div>' +
+  '<div>&nbsp;&nbsp;<span class="k">plugins</span>: [ persona, tools, skills ... ]</div>',
+  { left: L + 'px', top: Y_A + 'px', width: '860px', minHeight: '264px' }), T.s6.start + 0.6, { dy: 24 });
+add(6, mk('div', 'card', '<div class="ctitle">三个动作</div>' + dots([
+  [1, '<b>1</b>　把 id 固定成 aurabot-native-purge'],
+  [1, '<b>2</b>　把人和规则一起挂进去'],
+  [1, '<b>3</b>　重启 DSH，重建一次会话']
+]), { left: '1112px', top: Y_A + 'px', width: '578px', minHeight: '264px' }), T.s6.start + 1.4, { dy: 22 });
+add(6, mk('div', 'card tint', '<div class="ctitle">Aurabot 那边怎么找到它</div>' +
+  '<div class="small" style="font-size:18px;line-height:1.55">建会话时按 id 找预设。找到了走原生链路；找不到就退回旧状态 —— 不会报错，只会悄悄变回去。</div>',
+  { left: L + 'px', top: Y_B + 'px', width: '860px', minHeight: '180px' }), T.s6.start + 2.8, { dy: 20 });
+add(6, mk('div', 'card', '<div class="ctitle">所以要核对的</div>' + dots([
+  [1, '预设列表里有没有「Aurabot 原生 Purge」'],
+  [1, '新会话能不能正常建立'],
+  [0, '有没有 Unknown agent preset 报错']
+]), { left: '1112px', top: Y_B + 'px', width: '578px', minHeight: '180px' }), T.s6.start + 3.6, { dy: 20 });
+add(6, mk('div', 'card dark', '<div style="font-size:19px;line-height:1.5">id 不是随手的名字，是两边对上的暗号。</div>',
+  { left: L + 'px', top: Y_C + 'px', width: '1460px', minHeight: H_C + 'px' }), T.s6.start + 5.6, { dy: 18 });
+
+/* ───────── 7 · 规则分流 ───────── */
+head(7, '<span class="pill c">一份预设，两种场景</span>', '规则按消息来源自动分流', T.s7.start + 0.2);
+add(7, mk('div', 'card tint', '<div class="ctitle">【私聊】主人</div>' + bullets([[1, '完整规则'], [1, '工具全开'], [1, '能读写本机文件、能拆包']]),
+  { left: L + 'px', top: Y_A + 'px', width: W2 + 'px', minHeight: '164px' }), T.s7.start + 0.6, { dy: 22 });
+add(7, mk('div', 'card', '<div class="ctitle">【群聊】普通成员</div>' + bullets([[0, '社交规则'], [0, '本机工具收起'], [0, '只当聊天，不碰电脑']]),
+  { left: X2 + 'px', top: Y_A + 'px', width: W2 + 'px', minHeight: '164px' }), T.s7.start + 1.2, { dy: 22 });
+add(7, mk('div', 'card', '<div class="ctitle">【群聊】主人发言</div>' +
+  '<div class="li"><span class="m ok">✓</span><div>按私聊同等对待，工具重新打开 —— 例外条款写在 prefix 里</div></div>',
+  { left: L + 'px', top: '500px', width: '1460px', minHeight: '104px' }), T.s7.start + 2.2, { dy: 20 });
+add(7, mk('div', 'row', '<div style="display:flex;gap:12px;align-items:center">' +
+  '<span class="pill c">一份预设</span><span style="color:#63736E">+</span>' +
+  '<span class="pill c">按来源标记选规则</span><span style="color:#63736E">=</span>' +
+  '<span class="pill b">两种场景都对</span></div>', { left: L + 'px', top: '628px' }), T.s7.start + 3.4, { dy: 16 });
+add(7, mk('div', 'card tint', '<div class="ctitle">为什么必须这样</div>' +
+  '<div class="small" style="font-size:18px;line-height:1.55">规则不会因为消息换了地方就乱套，主人权限也不会误套到群友身上。反过来也一样：群里的玩笑话不会被当成对主人的指令。</div>',
+  { left: L + 'px', top: Y_C + 'px', width: '1460px', minHeight: H_C + 'px' }), T.s7.start + 4.4, { dy: 18 });
+
+/* ───────── 8 · 三条铁律 ───────── */
+head(8, '<span class="pill a">改之前先读这一页</span>', '有三件事不能改', T.s8.start + 0.2);
+(() => {
+  const items = [
+    { n: '01', t: 'preset id 不能改', d: '必须叫 <b class="mono">aurabot-native-purge</b>。改了，Aurabot 建会话时就找不到它，直接退回旧预设。' },
+    { n: '02', t: 'persona 不加 complete', d: '一旦独占，记忆、心情、时间上下文会被整段截掉。看起来装上了，其实矮了一截。' },
+    { n: '03', t: '两份规则一起挂', d: '<b class="mono">private</b> 和 <b class="mono">social</b> 都放进 prefix，再由消息来源标记来选，不要只挂一份。' }
+  ];
+  items.forEach((it, i) => {
+    add(8, mk('div', 'card', '<div style="display:flex;gap:12px;align-items:baseline;margin-bottom:12px">' +
+      '<span class="mono" style="font-size:19px;font-weight:800;color:#C05B3A">' + it.n + '</span>' +
+      '<span style="font-size:21px;font-weight:800;letter-spacing:-.02em">' + it.t + '</span></div>' +
+      '<div class="small" style="font-size:18px;line-height:1.6">' + it.d + '</div>',
+      { left: (L + i * 495) + 'px', top: Y_A + 'px', width: '460px', minHeight: '206px' }),
+      T.s8.start + 0.6 + i * 0.8, { dy: 24 });
+  });
+})();
+add(8, mk('div', 'card tint', '<div class="ctitle">为什么这三条要单独拎出来</div>' +
+  '<div style="display:flex;gap:20px">' +
+  '<div class="small" style="flex:1;font-size:18px">改错任何一条，症状都很像：看起来装上了，其实矮了一截。</div>' +
+  '<div class="small" style="flex:1;font-size:18px">而且不会报错，只会「她怎么忽然不记得了」。</div>' +
+  '</div>', { left: L + 'px', top: Y_B + 'px', width: '1460px', minHeight: '150px' }), T.s8.start + 4.0, { dy: 20 });
+add(8, mk('div', 'card dark', '<div style="font-size:19px;line-height:1.5">' +
+  '这三条已经写进补丁注释和验收清单 —— 改之前先看那一页，比改完再排查省事。</div>',
+  { left: L + 'px', top: '716px', width: '1460px', minHeight: '150px' }), T.s8.start + 6.4, { dy: 18 });
+
+/* ───────── 9 · 可复用 ───────── */
+head(9, '<span class="pill c">这套思路可以搬走</span>', '换的是插件名，不是方法', T.s9.start + 0.2);
+(() => {
+  const steps = ['任意自带预设的插件', '固定一个 preset id', '把规则挂进 prefix', '按来源分流', '接上 Purge 原生装配'];
+  steps.forEach((s, i) => {
+    add(9, mk('div', 'fnode' + (i === 4 ? ' dark' : i === 0 ? ' hot' : ''),
+      '<div class="n" style="font-size:18px;line-height:1.35">' + s + '</div>',
+      { left: (L + i * 300) + 'px', top: Y_A + 'px', width: '272px', minHeight: '148px' }),
+      T.s9.start + 0.6 + i * 0.4, { dy: 18, scale: 1 });
+    if (i < steps.length - 1) {
+      add(9, mk('div', 'farrow', null, { left: (L + i * 300 + 276) + 'px', top: (Y_A + 74) + 'px', width: '18px' }),
+        T.s9.start + 0.85 + i * 0.4, { dy: 0, dur: 0.35 });
+    }
+  });
+})();
+add(9, mk('div', 'card', '<div class="ctitle">哪些插件能这么用</div>' + bullets([
+  [1, '自己注册 agent preset 的插件'],
+  [1, '通过全局变量注入人格或规则的插件'],
+  [0, '完全不带预设机制、只发消息的，要先补一层']
+]), { left: L + 'px', top: Y_B + 'px', width: W2 + 'px', minHeight: H_B + 'px' }), T.s9.start + 2.8, { dy: 22 });
+add(9, mk('div', 'card tint', '<div class="ctitle">复用时的三个检查</div>' + dots([
+  [1, '<b>1</b>　插件按哪个 id 找预设'],
+  [1, '<b>2</b>　它注入了哪些全局变量'],
+  [1, '<b>3</b>　persona 段有没有独占行为']
+]), { left: X2 + 'px', top: Y_B + 'px', width: W2 + 'px', minHeight: H_B + 'px' }), T.s9.start + 3.6, { dy: 22 });
+add(9, mk('div', 'card', '<div class="ctitle">三条都摸清了，就是同一套做法</div>' +
+  '<div style="font-size:20px;font-weight:700;line-height:1.5;color:#146C5B">换插件名、换变量名，步骤一模一样。</div>',
+  { left: L + 'px', top: Y_C + 'px', width: '1460px', minHeight: H_C + 'px' }), T.s9.start + 5.4, { dy: 18 });
+
+/* ───────── 10 · token ───────── */
+head(10, '<span class="pill c">再说成本</span>', '它往系统提示里加了什么', T.s10.start + 0.2, 1400);
+(() => {
+  const stats = [
+    { n: '≈2300', u: 'token', l: '系统提示里的固定内容', hi: true },
+    { n: '389', u: '字', l: 'prefix · 人格变量 + 私聊规则', hi: false },
+    { n: '1904', u: '字', l: 'suffix · 十一条覆盖条款', hi: false },
+    { n: '11', u: '条', l: '覆盖条款，每轮都在场', hi: false }
+  ];
+  stats.forEach((s, i) => {
+    add(10, mk('div', 'stat' + (s.hi ? ' hi' : ''),
+      '<div class="num" style="font-size:38px">' + s.n + '<span style="font-size:18px;font-weight:700;margin-left:5px;opacity:.6">' + s.u + '</span></div>' +
+      '<div class="lb" style="font-size:16px">' + s.l + '</div>',
+      { left: (L + i * 372) + 'px', top: Y_A + 'px', width: '342px', minHeight: '150px' }),
+      T.s10.start + 0.6 + i * 0.55, { dy: 22, scale: 1 });
+  });
+})();
+add(10, mk('div', 'card tint', '<div class="ctitle">关键在这句话</div>' + dots([
+  [1, '这些文字位置固定，永远在系统提示的同一处'],
+  [1, '所以缓存命中率极高，不是每轮都按原价重算'],
+  [1, '决定花费的是调用次数和上下文长度，不是这几段字']
+]), { left: L + 'px', top: Y_B + 'px', width: '1460px', minHeight: '170px' }), T.s10.start + 3.4, { dy: 20 });
+add(10, mk('div', 'row', '<div style="display:flex;gap:12px;align-items:center">' +
+  '<span class="pill c">位置固定</span><span style="color:#63736E">→</span>' +
+  '<span class="pill c">前缀命中缓存</span><span style="color:#63736E">→</span>' +
+  '<span class="pill b">按缓存价计费</span></div>', { left: L + 'px', top: '740px' }), T.s10.start + 6.0, { dy: 16 });
+add(10, mk('div', 'card', '<div class="ctitle">听起来加了三千字</div>' +
+  '<div class="small" style="font-size:19px;line-height:1.5">但它在系统提示里的位置从头到尾没变过 —— 这一层命中率，是整个账本里最稳的一块。</div>',
+  { left: L + 'px', top: '790px', width: '1460px', minHeight: '92px' }), T.s10.start + 7.6, { dy: 16 });
+
+/* ───────── 11 · 费用 ───────── */
+const c10 = [];
+add(11, mk('div', 'row', '<span class="pill c">费用</span>', { left: L + 'px', top: '178px' }), T.s11.start + 0.2, { dx: -20, dy: 0, dur: 0.5 });
+add(11, mk('div', 'row h2', '先说结论：每天多花六毛', { left: L + 'px', top: '218px', width: '1200px' }), T.s11.start + 0.35, { dy: 20 });
+
+(() => {
+  const hero = mk('div', 'card tint', '', {
+    left: L + 'px', top: '292px', width: '960px', height: '336px',
+    display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 44px'
+  });
+  hero.innerHTML =
+    '<div style="font-size:19px;font-weight:700;color:#146C5B;letter-spacing:.02em;margin-bottom:6px">这个插件额外增加的部分</div>' +
+    '<div style="display:flex;align-items:baseline;gap:14px">' +
+    '<span class="num" data-v="0.6" style="font-size:150px;font-weight:900;letter-spacing:-.05em;line-height:1;color:#15705E">0</span>' +
+    '<span style="font-size:40px;font-weight:800;color:#15705E">元 / 天</span></div>' +
+    '<div style="font-size:20px;color:#3E4E4A;margin-top:14px;line-height:1.5">按片子里的用量和缓存命中率估算<br>' +
+    '<span style="color:#63736E;font-size:18px">≈ 2300 token × 1435 次调用，九成命中缓存</span></div>';
+  add(11, hero, T.s11.start + 0.7, { dy: 24, scale: 1 });
+  c10.push({ el: hero, from: T.s11.start + 0.7, to: 0.6, dec: 1 });
+})();
+
+add(11, mk('div', 'card', '<div style="font-size:18px;font-weight:700;color:#4C5C57;margin-bottom:8px">缓存全部失效时的上限</div>' +
+  '<div style="display:flex;align-items:baseline;gap:10px">' +
+  '<span class="num" data-v="3" style="font-size:64px;font-weight:800;letter-spacing:-.03em;line-height:1;color:#40514D">0</span>' +
+  '<span style="font-size:22px;font-weight:700;color:#4C5C57">元 / 天</span></div>' +
+  '<div class="small" style="font-size:17px;margin-top:10px;line-height:1.5">就算一次都没命中缓存，也只有这个数。</div>',
+  { left: '1246px', top: '292px', width: '444px', minHeight: '336px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }),
+  T.s11.start + 1.5, { dy: 22, scale: 1 });
+(() => {
+  const last = added[added.length - 1];
+  c10.push({ el: last.el, from: T.s11.start + 1.5, to: 3, dec: 0 });
+})();
+
+add(11, mk('div', 'card', '<div class="ctitle">别把这两个数搞混</div>' +
+  '<div style="display:flex;gap:18px">' +
+  '<div class="small" style="flex:1;font-size:18px"><b class="mint">0.6 元</b>　是这一个插件额外带来的增量。</div>' +
+  '<div class="small" style="flex:1;font-size:18px"><b class="brick">12–57 元</b>　是整套机器人一天的调用总账单。</div>' +
+  '</div>', { left: L + 'px', top: '654px', width: '1460px', minHeight: '120px' }), T.s11.start + 5.2, { dy: 20 });
+add(11, mk('div', 'card dark', '<div style="font-size:19px;line-height:1.55">' +
+  '真正占大头的是调用次数和多轮上下文叠加的增长。要省，先省这两块。</div>',
+  { left: L + 'px', top: '792px', width: '1460px', minHeight: '96px' }), T.s11.start + 8.0, { dy: 18 });
+
+/* ───────── 12 · 收束 ───────── */
+add(12, mk('div', 'row eyebrow', 'dsh-aurabot-native-purge · v1.1.0', { left: L + 'px', top: '222px' }), T.s12.start + 0.25, { dy: 12 });
+add(12, mk('div', 'row h1', '聊天框里还是她，<br><span class="mint">能力换成原生装配</span>',
+  { left: L + 'px', top: '266px', width: '1300px', fontSize: '58px' }), T.s12.start + 0.4, { dy: 26 });
+add(12, mk('div', 'row', '<div style="display:flex;gap:14px;margin-top:4px">' +
+  ['能进 QQ', '能拆包跑工具', '亲密不被拒', '一天六毛'].map(t => '<span class="pill c" style="font-size:19px;padding:10px 18px">' + t + '</span>').join('') +
+  '</div>', { left: L + 'px', top: '560px' }), T.s12.start + 1.4, { dy: 18 });
+add(12, mk('div', 'card tint', '<div class="ctitle">这套做法可以搬</div>' +
+  '<div class="small" style="font-size:19px;line-height:1.55">任何自带预设机制的插件，都能按同样三步接一条通道到 Purge。</div>',
+  { left: L + 'px', top: '640px', width: W2 + 'px', minHeight: '180px' }), T.s12.start + 2.4, { dy: 20 });
+add(12, mk('div', 'card dark', '<div class="ctitle" style="color:#9FB3AD">花费</div>' +
+  '<div style="font-size:26px;font-weight:800;line-height:1.35">一天六毛，最坏三块</div>' +
+  '<div class="small" style="font-size:17px;color:#9FB3AD;margin-top:8px;line-height:1.5">增量在毛钱级别，吃的还是原来那份缓存。</div>',
+  { left: X2 + 'px', top: '640px', width: W2 + 'px', minHeight: '180px' }), T.s12.start + 3.2, { dy: 20 });
+
+/* ───────── captions ───────── */
+const CAPS = [
+  [T.s1.start, '<b>实录</b>：发个安装包，说一句，她在同一个聊天框里拆开了。'],
+  [T.s2.start, '差别不在能不能看文件 —— <b>文件谁都能看，挡住你的是「能不能动手」</b>。'],
+  [T.s3.start, '<b>破甲有两条路</b>：一个能聊不能干，一个能干不能聊。'],
+  [T.s4.start, '这个插件把两半接回一条线：<b>在 Aurabot 和 Purge 之间架一条通道</b>。'],
+  [T.s5.start, '消息还是从 Aurabot 进来，<b>但这一轮落到 Purge 原生装配</b>。'],
+  [T.s6.start, '落地一步：<b>注册原生 preset</b>，id 固定成 aurabot-native-purge。'],
+  [T.s7.start, '<b>规则按来源分流</b>：私聊全开，群聊收起，主人发言再切回。'],
+  [T.s8.start, '<b>三条不能改</b>：id 固定、persona 不加 complete、两份规则一起挂。'],
+  [T.s9.start, '<b>这套思路可以搬走</b>：换的是插件名，不是方法。'],
+  [T.s10.start, '加了约 <b>2300 token</b>，位置固定、缓存命中极高。'],
+  [T.s11.start, '<b>每天多花六毛</b>；缓存全失效也只有三块。大头是调用次数。'],
+  [T.s12.start, '<b>能拆包、能跑工具，亲密聊天也不被拒</b>。']
+];
+const LABELS = ['实录', '能不能动手', '两种破甲', '桥接', '通道', '一步注册', '规则分流', '三条铁律', '可复用', 'token', '费用', '完成'];
+
+const capEl = document.getElementById('caption');
+const labelEl = document.getElementById('stageLabel');
+
+/* ───────── render ───────── */
+function render(t) {
+  const cam = kf(t, CAM, E.expoInOut);
+  const breath = 1 + Math.sin(t * 0.5) * 0.005;
+  document.getElementById('world').style.transform =
+    'translate(' + cam.x.toFixed(3) + 'px,' + cam.y.toFixed(3) + 'px) scale(' + (cam.s * breath).toFixed(5) + ')';
+  document.getElementById('grid').style.transform =
+    'translate(' + (-t * 4.2).toFixed(2) + 'px,' + (-t * 2.4).toFixed(2) + 'px)';
+  document.getElementById('glow').style.transform =
+    'translate(' + (Math.sin(t * 0.3) * 22).toFixed(2) + 'px,' + (Math.cos(t * 0.26) * 15).toFixed(2) + 'px)';
+
+  const panel = document.getElementById('panel');
+  const pOp = Math.min(E.expoOut(prog(t, 0.1, 0.9)), 1 - E.expoIn(prog(t, TOTAL - 1.3, 1.0)));
+  panel.style.left = '170px'; panel.style.top = '140px';
+  panel.style.width = '1580px'; panel.style.height = '800px';
+  panel.style.borderRadius = '30px';
+  panel.style.opacity = pOp.toFixed(3);
+
+  const pr = document.getElementById('panelRule');
+  const prP = E.expoOut(prog(t, 0.5, 1.0)) * (1 - E.expoIn(prog(t, TOTAL - 1.6, 0.9)));
+  pr.style.left = '206px'; pr.style.top = '176px';
+  pr.style.width = (1508 * prP).toFixed(1) + 'px';
+  pr.style.opacity = prP.toFixed(3);
+
+  /* element-level envelopes */
+  for (const a of added) {
+    const seg = T['s' + a.gid];
+    const outAt = seg.end + GAP + 0.55;
+    const p = env(t, a.at, outAt, a.dur, 0.5);
+    let tf = '';
+    if (a.dx) tf += 'translateX(' + ((1 - E.expoOut(prog(t, a.at, a.dur))) * a.dx).toFixed(2) + 'px) ';
+    if (a.dy) tf += 'translateY(' + ((1 - E.expoOut(prog(t, a.at, a.dur))) * a.dy).toFixed(2) + 'px) ';
+    if (a.scale) tf += 'scale(' + (0.94 + E.outBack(prog(t, a.at, a.dur)) * 0.06).toFixed(4) + ')';
+    a.el.style.opacity = p.toFixed(3);
+    if (tf) a.el.style.transform = tf;
+  }
+
+  /* arrows grow */
+  added.forEach(a => {
+    if (a.el.classList.contains('farrow')) {
+      const p = E.expoOut(prog(t, a.at, a.dur));
+      a.el.style.width = (18 * p).toFixed(1) + 'px';
+    }
+  });
+
+  /* counting numbers (scene 11) */
+  for (const c of c10) {
+    const p = E.expoOut(prog(t, c.from + 0.15, 1.1));
+    const v = c.to * p;
+    const numEl = c.el.querySelector('.num');
+    if (numEl) numEl.textContent = c.dec ? v.toFixed(1) : Math.round(v).toLocaleString('en-US');
+  }
+
+  /* group fade */
+  for (let i = 1; i <= SEG.length; i++) {
+    const seg = T['s' + i];
+    const p = env(t, seg.start, seg.end + GAP + 0.5, 0.55, 0.5);
+    const g = G(i);
+    if (g) g.style.opacity = p.toFixed(3);
+  }
+
+  /* caption + label */
+  let idx = 0;
+  for (let i = 0; i < CAPS.length; i++) if (t >= CAPS[i][0] - 0.02) idx = i;
+  const cur = CAPS[idx];
+  const pIn = E.expoOut(prog(t, cur[0], 0.55));
+  capEl.style.opacity = (pIn * 0.98).toFixed(3);
+  capEl.style.transform = 'translateY(' + ((1 - pIn) * 12).toFixed(2) + 'px)';
+  if (capEl.dataset.h !== cur[1]) { capEl.innerHTML = cur[1]; capEl.dataset.h = cur[1]; }
+  labelEl.textContent = LABELS[idx];
+  labelEl.style.opacity = '0.9';
+}
+
+window.__ready = true;
+window.__duration = TOTAL;
+window.__seek = function (t) { render(t); };
+render(0);
+</script>
+</body>
+</html>
